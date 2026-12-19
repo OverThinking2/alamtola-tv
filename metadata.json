@@ -1,0 +1,6 @@
+{
+  "name": "AlamTola TV",
+  "description": "Deep-link bridge that opens shared movies and series directly in the AlamTola TV Android app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
