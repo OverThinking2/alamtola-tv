@@ -1,0 +1,7 @@
+{
+  "latestVersionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v1.1/Alamtola.TV.apk",
+  "changelog": "Added in-app auto update, personalized feed rows, and UI polish.",
+  "forceUpdate": false
+}
