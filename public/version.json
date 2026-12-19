@@ -1,7 +1,7 @@
 {
-  "latestVersionCode": 3,
-  "versionName": "2.0",
+  "latestVersionCode": 4,
+  "versionName": "2.1",
   "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v2.0/Alamtola.TV.apk",
-  "changelog": "Updated to version 2.0.",
+  "changelog": "Updated to version 2.1.",
   "forceUpdate": false
 }
