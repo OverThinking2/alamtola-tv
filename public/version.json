@@ -1,7 +1,7 @@
 {
-  "latestVersionCode": 1,
-  "versionName": "3.0",
-  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/3.0/Alamtola.TV.apk",
-  "changelog": "Added in-app auto update, performance improvements, and UI polish.",
+  "latestVersionCode": 4,
+  "versionName": "4.0",
+  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v4.0/Alamtola.TV.apk",
+  "changelog": "Updated to version 4.0.",
   "forceUpdate": false
 }
