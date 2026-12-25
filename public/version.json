@@ -1,7 +1,7 @@
 {
-  "latestVersionCode": 8,
-  "versionName": "5.3",
-  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v5.3/Alamtola.TV.apk",
-  "changelog": "Updated to version 5.3.",
+  "latestVersionCode": 9,
+  "versionName": "6",
+  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v6/Alamtola.TV.apk",
+  "changelog": "Poster rating badges, extended frosted top blur, ambient hero glow polish, cleanup, and stability updates.",
   "forceUpdate": false
 }
