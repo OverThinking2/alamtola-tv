@@ -21,24 +21,22 @@ function extractRawPath(req, parsedUrl) {
   const idx = pathname.indexOf(marker);
   if (idx !== -1) {
     const rest = pathname.slice(idx + marker.length);
-    if (rest && rest !== '[...path]') {
+    if (rest) {
       return rest;
     }
   }
 
-  const query = req.query ?? {};
-  const queryParam = query.__tmdb_path ?? query.path;
-
-  if (Array.isArray(queryParam) && queryParam.length > 0) {
-    return queryParam.join('/');
+  const queryPath = req.query?.path;
+  if (Array.isArray(queryPath) && queryPath.length > 0) {
+    return queryPath.join('/');
+  }
+  if (typeof queryPath === 'string' && queryPath.length > 0) {
+    return queryPath;
   }
 
-  if (
-    typeof queryParam === 'string' &&
-    queryParam.length > 0 &&
-    queryParam !== '[...path]'
-  ) {
-    return queryParam;
+  const urlPathParam = parsedUrl.searchParams.get('path');
+  if (urlPathParam && urlPathParam.length > 0) {
+    return urlPathParam;
   }
 
   return '';
@@ -49,8 +47,13 @@ function parseAndValidateSegments(rawPath) {
     return { error: 'Missing TMDB path', status: 400 };
   }
 
-  // Block raw traversal or backslash attempts before decoding
-  if (rawPath.includes('..') || rawPath.includes('\\') || rawPath.includes('\0')) {
+  // Block raw traversal, backslashes, or null bytes before decoding
+  if (
+    /(?:^|\/)\.\.(?:\/|$)/.test(rawPath) ||
+    /%2e%2e/i.test(rawPath) ||
+    rawPath.includes('\\') ||
+    rawPath.includes('\0')
+  ) {
     return { error: 'Invalid TMDB path', status: 400 };
   }
 
@@ -156,14 +159,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid TMDB destination' });
   }
 
-  // Copy legitimate query params while stripping any client-supplied api_key or internal rewrite params
+  // Forward extra query params while stripping internal path param and any client api_key
   for (const [key, value] of parsedUrl.searchParams.entries()) {
     const lowerKey = key.toLowerCase();
-    if (
-      lowerKey === 'api_key' ||
-      lowerKey === 'path' ||
-      lowerKey === '__tmdb_path'
-    ) {
+    if (lowerKey === 'api_key' || lowerKey === 'path') {
       continue;
     }
     upstreamUrl.searchParams.append(key, value);

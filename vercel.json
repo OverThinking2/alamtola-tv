@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/tmdb/:path*",
-      "destination": "/api/tmdb/[...path]?__tmdb_path=:path*"
+      "destination": "/api/tmdb?path=:path*"
     }
   ]
 }
