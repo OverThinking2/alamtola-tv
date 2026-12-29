@@ -1,7 +1,7 @@
 {
-  "latestVersionCode": 9,
-  "versionName": "6",
-  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v6/Alamtola.TV.apk",
-  "changelog": "Poster rating badges, extended frosted top blur, ambient hero glow polish, cleanup, and stability updates.",
-  "forceUpdate": false
+  "latestVersionCode": 10,
+  "versionName": "7",
+  "apkUrl": "https://alamtola-tv.vercel.app/downloads/AlamTola-TV-v7.apk",
+  "changelog": "New redesigned ALAMTOLA  with Up to 4K Ultra HD, Dolby Atmos & 5.1 Ready on supported streams, Ad-Free App Experience, plus UI and stability improvements.",
+  "forceUpdate": true
 }
