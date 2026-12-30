@@ -1,6 +1,8 @@
 import crypto from "crypto";
 
 const KV_TIMEOUT_MS = 8000;
+const DAY_SECONDS = 86400;
+const MAX_APP_SET_ID_LENGTH = 256;
 
 function getKvConfig() {
   const url = (
@@ -17,7 +19,7 @@ function getKvConfig() {
   ).trim();
 
   if (!url || !token) {
-    throw new Error("Missing KV/Redis REST env vars");
+    throw new Error("Missing KV/Redis REST environment variables");
   }
 
   return { url, token };
@@ -75,7 +77,12 @@ export function parseJsonBody(req) {
 }
 
 export function hashAppSetId(appSetId) {
-  if (typeof appSetId !== "string" || appSetId.trim().length === 0) {
+  if (typeof appSetId !== "string") {
+    throw new Error("Invalid appSetId");
+  }
+
+  const trimmed = appSetId.trim();
+  if (trimmed.length === 0 || trimmed.length > MAX_APP_SET_ID_LENGTH) {
     throw new Error("Invalid appSetId");
   }
 
@@ -86,14 +93,14 @@ export function hashAppSetId(appSetId) {
 
   return crypto
     .createHmac("sha256", secret)
-    .update(appSetId.trim())
+    .update(trimmed)
     .digest("hex");
 }
 
 export async function saveEntitlement(keyHash, record) {
   const ttlSeconds = Math.max(
-    86400,
-    Math.ceil((record.expiresAtEpochMillis - Date.now()) / 1000) + 7 * 86400
+    DAY_SECONDS,
+    Math.ceil((record.expiresAtEpochMillis - Date.now()) / 1000) + 7 * DAY_SECONDS
   );
 
   await kvCommand([
@@ -134,7 +141,7 @@ export async function claimPayment(paymentId, orderId, keyHash) {
     `payment_used:${paymentId}`,
     payload,
     "EX",
-    90 * 86400,
+    90 * DAY_SECONDS,
     "NX",
   ]);
 
@@ -143,4 +150,40 @@ export async function claimPayment(paymentId, orderId, keyHash) {
 
 export async function releasePaymentClaim(paymentId) {
   await kvCommand(["DEL", `payment_used:${paymentId}`]);
+}
+
+export async function claimTrial(keyHash, meta = {}) {
+  const payload = JSON.stringify({
+    ...meta,
+    claimedAt: typeof meta.claimedAt === "number" ? meta.claimedAt : Date.now(),
+  });
+
+  const result = await kvCommand([
+    "SET",
+    `trial_used:${keyHash}`,
+    payload,
+    "NX",
+  ]);
+
+  return result === "OK";
+}
+
+export async function releaseTrialClaim(keyHash) {
+  await kvCommand(["DEL", `trial_used:${keyHash}`]);
+}
+
+export async function markTrialUsed(keyHash, reason = "paid", markedAt = Date.now()) {
+  const payload = JSON.stringify({
+    reason,
+    markedAt,
+  });
+
+  const result = await kvCommand([
+    "SET",
+    `trial_used:${keyHash}`,
+    payload,
+    "NX",
+  ]);
+
+  return result === "OK";
 }

@@ -25,12 +25,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Valid appSetId required" });
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
-  const hmacSecret = process.env.ENTITLEMENT_HMAC_SECRET?.trim();
+  const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  const hmacSecret = (process.env.ENTITLEMENT_HMAC_SECRET || "").trim();
 
   if (!keyId || !keySecret || !hmacSecret) {
     return res.status(500).json({ error: "Server configuration missing" });
+  }
+
+  if (!keyId.startsWith("rzp_live_") && !keyId.startsWith("rzp_test_")) {
+    return res.status(500).json({ error: "Invalid Razorpay key format" });
   }
 
   const controller = new AbortController();
@@ -53,7 +57,6 @@ export default async function handler(req, res) {
         receipt,
         notes: {
           app: "AlamTola TV",
-          versionCode: "9",
           plan: "1_month_pass",
           appSetHash,
         },

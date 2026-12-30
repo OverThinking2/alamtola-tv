@@ -3,6 +3,7 @@ import {
   claimPayment,
   getEntitlement,
   hashAppSetId,
+  markTrialUsed,
   parseJsonBody,
   releasePaymentClaim,
   saveEntitlement,
@@ -51,8 +52,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ verified: false, error: "Missing fields" });
   }
 
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
-  const hmacSecret = process.env.ENTITLEMENT_HMAC_SECRET?.trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  const hmacSecret = (process.env.ENTITLEMENT_HMAC_SECRET || "").trim();
 
   if (!keySecret || !hmacSecret) {
     return res.status(500).json({ verified: false, error: "Server config error" });
@@ -93,11 +94,20 @@ export default async function handler(req, res) {
     const baseTime = existingExpiry > now ? existingExpiry : now;
     const expiresAtEpochMillis = baseTime + THIRTY_DAYS_MS;
 
+    let trialMarked = false;
+    try {
+      await markTrialUsed(keyHash, "paid", now);
+      trialMarked = true;
+    } catch {
+      trialMarked = false;
+    }
+
     await saveEntitlement(keyHash, {
       orderId,
       paymentId,
       expiresAtEpochMillis,
       updatedAt: now,
+      trialMarked,
     });
 
     lockedPaymentId = null;
