@@ -187,3 +187,31 @@ export async function markTrialUsed(keyHash, reason = "paid", markedAt = Date.no
 
   return result === "OK";
 }
+
+export async function saveOrderMeta(orderId, meta) {
+  await kvCommand([
+    "SET",
+    `order_meta:${orderId}`,
+    JSON.stringify(meta),
+    "EX",
+    DAY_SECONDS,
+  ]);
+}
+
+export async function getOrderMeta(orderId) {
+  const raw = await kvCommand(["GET", `order_meta:${orderId}`]);
+  if (!raw) {
+    return null;
+  }
+
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  return raw;
+}
+

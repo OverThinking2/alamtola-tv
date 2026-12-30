@@ -2,6 +2,7 @@ import crypto from "crypto";
 import {
   claimPayment,
   getEntitlement,
+  getOrderMeta,
   hashAppSetId,
   markTrialUsed,
   parseJsonBody,
@@ -88,6 +89,7 @@ export default async function handler(req, res) {
 
     lockedPaymentId = paymentId;
 
+    const orderMeta = await getOrderMeta(orderId).catch(() => null);
     const now = Date.now();
     const existing = await getEntitlement(keyHash);
     const existingExpiry = Number(existing?.expiresAtEpochMillis) || 0;
@@ -108,6 +110,9 @@ export default async function handler(req, res) {
       expiresAtEpochMillis,
       updatedAt: now,
       trialMarked,
+      country: orderMeta?.country || "IN",
+      currency: orderMeta?.currency || "INR",
+      amount: Number(orderMeta?.amount) || 1000,
     });
 
     lockedPaymentId = null;
