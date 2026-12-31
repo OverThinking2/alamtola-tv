@@ -1,6 +1,5 @@
 import crypto from "crypto";
-import { hashAppSetId, parseJsonBody, saveOrderMeta } from "./_kv.js";
-import { resolvePricing } from "./_pricing.js";
+import { hashAppSetId, parseJsonBody } from "./_kv.js";
 
 const RAZORPAY_TIMEOUT_MS = 10000;
 
@@ -38,15 +37,6 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Invalid Razorpay key format" });
   }
 
-  const pricing = resolvePricing(req);
-  if (!pricing.isAvailable) {
-    return res.status(403).json({
-      error: "International payments are not enabled yet",
-      country: pricing.country,
-      internationalEnabled: false,
-    });
-  }
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), RAZORPAY_TIMEOUT_MS);
 
@@ -62,15 +52,12 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: pricing.amount,
-        currency: pricing.currency,
+        amount: 1000,
+        currency: "INR",
         receipt,
         notes: {
           app: "AlamTola TV",
           plan: "1_month_pass",
-          country: pricing.country,
-          currency: pricing.currency,
-          amount: String(pricing.amount),
           appSetHash,
         },
       }),
@@ -82,23 +69,11 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Razorpay order failed" });
     }
 
-    await saveOrderMeta(order.id, {
-      country: pricing.country,
-      region: pricing.region,
-      currency: order.currency,
-      amount: order.amount,
-      appSetHash,
-      createdAt: Date.now(),
-    }).catch(() => {});
-
     return res.status(200).json({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
       keyId,
-      country: pricing.country,
-      displayPrice: pricing.displayPrice,
-      plan: "1_month_pass",
     });
   } catch {
     return res.status(500).json({ error: "Internal error" });
