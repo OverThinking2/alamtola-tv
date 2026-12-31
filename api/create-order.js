@@ -1,6 +1,5 @@
 import crypto from "crypto";
-import { hashAppSetId, parseJsonBody, saveOrderMeta } from "./_kv.js";
-import { resolvePricing } from "./_pricing.js";
+import { hashAppSetId, parseJsonBody } from "./_kv.js";
 
 const RAZORPAY_TIMEOUT_MS = 10000;
 
@@ -38,8 +37,6 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Invalid Razorpay key format" });
   }
 
-  const pricing = resolvePricing(req);
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), RAZORPAY_TIMEOUT_MS);
 
@@ -55,16 +52,12 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: pricing.amount,
+        amount: 1000,
         currency: "INR",
         receipt,
         notes: {
           app: "AlamTola TV",
           plan: "1_month_pass",
-          country: pricing.country,
-          currency: "INR",
-          amount: String(pricing.amount),
-          paymentMode: "UPI",
           appSetHash,
         },
       }),
@@ -76,27 +69,11 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Razorpay order failed" });
     }
 
-    await saveOrderMeta(order.id, {
-      country: pricing.country,
-      region: "IN",
-      currency: "INR",
-      amount: order.amount,
-      paymentMode: "UPI",
-      appSetHash,
-      createdAt: Date.now(),
-    }).catch(() => {});
-
     return res.status(200).json({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
       keyId,
-      country: pricing.country,
-      region: "IN",
-      paymentMode: "UPI",
-      upiOnly: true,
-      displayPrice: pricing.displayPrice,
-      plan: "1_month_pass",
     });
   } catch {
     return res.status(500).json({ error: "Internal error" });
