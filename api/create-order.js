@@ -39,13 +39,6 @@ export default async function handler(req, res) {
   }
 
   const pricing = resolvePricing(req);
-  if (!pricing.isAvailable) {
-    return res.status(403).json({
-      error: "International payments are not enabled yet",
-      country: pricing.country,
-      internationalEnabled: false,
-    });
-  }
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), RAZORPAY_TIMEOUT_MS);
@@ -63,14 +56,15 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         amount: pricing.amount,
-        currency: pricing.currency,
+        currency: "INR",
         receipt,
         notes: {
           app: "AlamTola TV",
           plan: "1_month_pass",
           country: pricing.country,
-          currency: pricing.currency,
+          currency: "INR",
           amount: String(pricing.amount),
+          paymentMode: "UPI",
           appSetHash,
         },
       }),
@@ -84,9 +78,10 @@ export default async function handler(req, res) {
 
     await saveOrderMeta(order.id, {
       country: pricing.country,
-      region: pricing.region,
-      currency: order.currency,
+      region: "IN",
+      currency: "INR",
       amount: order.amount,
+      paymentMode: "UPI",
       appSetHash,
       createdAt: Date.now(),
     }).catch(() => {});
@@ -97,6 +92,9 @@ export default async function handler(req, res) {
       currency: order.currency,
       keyId,
       country: pricing.country,
+      region: "IN",
+      paymentMode: "UPI",
+      upiOnly: true,
       displayPrice: pricing.displayPrice,
       plan: "1_month_pass",
     });

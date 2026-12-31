@@ -13,14 +13,17 @@ export default async function handler(req, res) {
 
   return res.status(200).json({
     country: pricing.country,
-    region: pricing.region,
-    currency: pricing.currency,
+    region: "IN",
+    currency: "INR",
     amount: pricing.amount,
     displayPrice: pricing.displayPrice,
     plan: "1_month_pass",
     durationDays: 30,
-    isAvailable: pricing.isAvailable,
-    internationalEnabled: pricing.internationalEnabled,
+    isAvailable: true,
+    internationalEnabled: false,
     paymentHint: pricing.paymentHint,
+    paymentMode: "UPI",
+    upiOnly: true,
+    nriUpiOption: null,
   });
 }
