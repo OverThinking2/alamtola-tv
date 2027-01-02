@@ -72,6 +72,6 @@ export function resolvePricing(req) {
     displayPrice: formatPrice("USD", intlCents),
     internationalEnabled,
     isAvailable: internationalEnabled,
-    paymentHint: "International Card (Visa, Mastercard, Amex)",
+    paymentHint: "PayPal & International Cards (Visa, Mastercard, Amex)",
   };
 }
