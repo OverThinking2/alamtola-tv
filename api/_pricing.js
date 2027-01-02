@@ -1,23 +1,21 @@
 const ISO_COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const DEFAULT_INDIA_PAISE = 1000;
-const DEFAULT_INTL_CENTS = 200;
-const MIN_MINOR_AMOUNT = 100;
+const DEFAULT_INTL_CENTS = 100;
 
-function parseMinorAmount(rawValue, fallback) {
-  const trimmed = typeof rawValue === "string" ? rawValue.trim() : "";
+function parsePositiveInt(value, fallback, min = 100) {
+  const trimmed = typeof value === "string" ? value.trim() : "";
   if (!trimmed || !/^\d+$/.test(trimmed)) {
     return fallback;
   }
-  const parsed = Number(trimmed);
-  if (!Number.isSafeInteger(parsed) || parsed < MIN_MINOR_AMOUNT) {
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isFinite(parsed) || !Number.isSafeInteger(parsed) || parsed < min) {
     return fallback;
   }
   return parsed;
 }
 
-function readCountryCode(req) {
-  const headers = req?.headers || {};
-  const raw = headers["x-vercel-ip-country"];
+function getCountryCode(req) {
+  const raw = req?.headers?.["x-vercel-ip-country"];
   const candidate = Array.isArray(raw) ? raw[0] : raw;
 
   if (typeof candidate !== "string") {
@@ -37,17 +35,21 @@ export function formatPrice(currency, minorAmount) {
 }
 
 export function resolvePricing(req) {
-  const country = readCountryCode(req);
-  const indiaPaise = parseMinorAmount(
+  const country = getCountryCode(req);
+  const indiaPaise = parsePositiveInt(
     process.env.INDIA_PRICE_INR_PAISE,
-    DEFAULT_INDIA_PAISE
+    DEFAULT_INDIA_PAISE,
+    100
   );
-  const intlCents = parseMinorAmount(
+  const intlCents = parsePositiveInt(
     process.env.INTERNATIONAL_PRICE_USD_CENTS,
-    DEFAULT_INTL_CENTS
+    DEFAULT_INTL_CENTS,
+    100
   );
   const internationalEnabled =
-    (process.env.INTERNATIONAL_PAYMENTS_ENABLED || "").trim() === "true";
+    String(process.env.INTERNATIONAL_PAYMENTS_ENABLED || "")
+      .trim()
+      .toLowerCase() === "true";
 
   if (country === "IN") {
     return {

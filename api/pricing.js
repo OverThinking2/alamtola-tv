@@ -12,15 +12,8 @@ export default async function handler(req, res) {
   const pricing = resolvePricing(req);
 
   return res.status(200).json({
-    country: pricing.country,
-    region: pricing.region,
-    currency: pricing.currency,
-    amount: pricing.amount,
-    displayPrice: pricing.displayPrice,
+    ...pricing,
     plan: "1_month_pass",
     durationDays: 30,
-    isAvailable: pricing.isAvailable,
-    internationalEnabled: pricing.internationalEnabled,
-    paymentHint: pricing.paymentHint,
   });
 }
