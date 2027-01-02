@@ -1,7 +1,7 @@
 {
-  "latestVersionCode": 12,
-  "versionName": "8",
-  "apkUrl": "https://github.com/OverThinking2/alamtola-tv/releases/download/v8/Alamtola.TV.apk",
-  "changelog": "🎉 Happy New Year 2027! ❤️ May your year be filled with happiness, success, and endless smiles. Thank you for being part of Alamtola TV! 🍿✨",
-  "forceUpdate": true
+  "latestVersionCode": 13,
+  "versionName": "10",
+  "apkUrl": "https://alamtola-tv.vercel.app/downloads/AlamTola-TV-v10.apk",
+  "changelog": "AlamTola TV v10: Faster instant startup with cached loading, smoother 90/120Hz scrolling & RAM poster caching, improved reinstall auto-restore via device ID, single ₹10 pass experience, and stability fixes.",
+  "forceUpdate": false
 }
